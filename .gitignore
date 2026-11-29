@@ -12,3 +12,6 @@ secrets.json
 *.log
 .DS_Store
 web/tsconfig.tsbuildinfo
+
+# Packaged installers (built by scripts/package-release.mjs)
+dist-release/

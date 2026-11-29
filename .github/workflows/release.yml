@@ -1,0 +1,60 @@
+name: Release packages
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.23"
+
+      - name: Enable pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build installer packages
+        run: node scripts/package-release.mjs
+
+      - name: Publish or update GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          shopt -s nullglob
+          assets=(dist-release/subbrain-*.zip dist-release/subbrain-*.tar.gz dist-release/SHA256SUMS-*.txt)
+          if [ ${#assets[@]} -lt 4 ]; then
+            echo "Expected packaged assets, found: ${assets[*]:-none}"
+            exit 1
+          fi
+          NOTES="dist-release/RELEASE-NOTES.md"
+          cat > "$NOTES" <<'EOF'
+          Pre-release installers — you do not need to install Node or git.
+
+          Download the file for your computer, unzip (or tar -xzf), and double-click the start script. No API key is required. The first run creates ~/.subbrain and opens http://127.0.0.1:4545 . Health: http://127.0.0.1:4545/api/v1/health
+
+          macOS: if Gatekeeper blocks the app, right-click → Open, or System Settings → Privacy & Security → Open Anyway. The app is unsigned.
+          Windows: if SmartScreen appears, More info → Run anyway.
+          The macOS/Windows zips are packaged on Linux with official Node runtimes; please report issues.
+
+          설치 파일입니다. Node/git을 따로 설치하지 않아도 됩니다. 압축을 풀고 시작 스크립트를 더블클릭하세요. API 키는 필요 없습니다.
+          EOF
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${assets[@]}" --clobber
+          else
+            gh release create "$TAG" "${assets[@]}" --prerelease --title "$TAG" --notes-file "$NOTES"
+          fi

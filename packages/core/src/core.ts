@@ -1,4 +1,5 @@
 /** 코어 컨텍스트: DB · 설정 · 작업 큐 · 볼트 · 분류기 선택 */
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 import type { LlmProvider, StaleThresholds } from '@subbrain/shared';
@@ -17,7 +18,7 @@ import { L } from './util/lang.ts';
 export interface CoreOptions {
   home?: string;            // 데이터 폴더 (기본 ~/.subbrain, SUBBRAIN_HOME)
   dbPath?: string;          // 기본 <home>/subbrain.db, ':memory:' 가능
-  vaultPath?: string;       // 기본 ~/SubBrain (SUBBRAIN_VAULT)
+  vaultPath?: string;       // 기본 <home>/vault. 이미 ~/SubBrain이 있으면 그걸 씀 (SUBBRAIN_VAULT)
   port?: number;
   devOrigins?: string[];
   vaultAutoWrite?: boolean; // 쓰기 후 볼트 노트 자동 갱신 (기본 true)
@@ -41,7 +42,7 @@ export class Core {
     this.db = new Db(opts.dbPath ?? join(this.home, 'subbrain.db'));
     const devOrigins = opts.devOrigins ?? (process.env.SUBBRAIN_DEV_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
     this.settings = new SettingsStore(this.db, join(this.home, 'secrets.json'), {
-      vaultPath: opts.vaultPath ?? process.env.SUBBRAIN_VAULT ?? join(homedir(), 'SubBrain'), port: this.port, devOrigins,
+      vaultPath: opts.vaultPath ?? process.env.SUBBRAIN_VAULT ?? defaultVaultPath(this.home), port: this.port, devOrigins,
     });
     this.queue = new JobQueue(this.db);
     this.vault = new VaultWriter(this, opts.vaultAutoWrite ?? true);
@@ -82,4 +83,10 @@ export class Core {
     return s.rawLocation === 'inside_vault' && s.path && this.vault.ownsVault() ? join(s.path, 'raw') : join(this.home, 'raw'); // 1.10.1 남의 볼트면 home/raw
   }
   close(): void { this.db.close(); }
+}
+
+/** New installs use <home>/vault. If the legacy ~/SubBrain folder already exists, keep using it. */
+export function defaultVaultPath(home: string): string {
+  const legacy = join(homedir(), 'SubBrain');
+  return existsSync(legacy) ? legacy : join(home, 'vault');
 }

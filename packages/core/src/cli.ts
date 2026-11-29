@@ -103,7 +103,7 @@ async function main(): Promise<void> {
   if (cmd === 'mcp') {
     // 1.8.0 subbrain mcp [--http] [--port 4547] [--core http://127.0.0.1:4545] [--write | --read-only] [--source-ai claude] — 1.10.0 STDIO 기본 읽기 전용
     const { pairMcp, runHttp, runStdio } = await import('./mcp/main.ts');
-    const coreUrl = opt('core') ?? process.env.SUBBRAIN_CORE_URL ?? 'http://127.0.0.1:4545';
+    const coreUrl = opt('core') ?? process.env.SUBBRAIN_CORE_URL ?? `http://127.0.0.1:${process.env.SUBBRAIN_PORT ?? '4545'}`;
     if (process.argv.includes('pair')) {
       const r = await pairMcp({ coreUrl, write: flag('write'), name: opt('name') ?? 'MCP (HTTP)' });
       console.log(L(`[subbrain] MCP 토큰 ${r.tokenId} · 범위 ${r.scopes.join(',')} — 이 값은 지금 한 번만 보여요:\n${r.token}`, `[subbrain] MCP token ${r.tokenId} · scopes ${r.scopes.join(',')} — shown only this once:\n${r.token}`));

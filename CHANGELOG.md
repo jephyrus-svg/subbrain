@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break).
 
+## [0.1.0-alpha.1] — 2026-11-29
+
+### Added
+- Self-contained installers (official portable Node 22.23, no separate Node/git install) for macOS arm64/x64, Windows x64 and Linux x64, plus a Chrome extension zip, published as a GitHub pre-release. See [Releases](https://github.com/jephyrus-svg/subbrain/releases).
+- README install section for non-developers (Download), including unsigned-app / SmartScreen steps and Chrome extension loading.
+
+### Changed
+- Default Obsidian vault for new installs is `~/.subbrain/vault`. If `~/SubBrain` already exists, that path is kept.
+- MCP `--core` now follows `SUBBRAIN_PORT` (still defaults to 4545).
+
 ## [0.1.0-alpha] — 2026-11-16
 
 First public alpha.
