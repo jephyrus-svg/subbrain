@@ -2,7 +2,11 @@
 
 **A local-first work memory for your AI chats.** Subbrain pulls in your ChatGPT, Claude, Gemini and Grok conversations (plus Claude Code / Codex sessions), figures out which ones are **done, in progress or stalled**, groups them into **projects and tasks with a next step**, and lets any AI agent pick up where you left off through a **layered MCP table of contents** — reading only as much as it needs.
 
-> **Status: v0.1.0-alpha.** It works end to end on real data, but expect rough edges (see [Known limitations](#known-limitations)). Everything runs on your machine; nothing is uploaded except the (optional) LLM classification calls you configure.
+> **Status: v0.2.0-alpha.1.** It works end to end on real data, but expect rough edges (see [Known limitations](#known-limitations)). Everything runs on your machine; nothing is uploaded except the (optional) LLM classification calls you configure.
+
+## What's new in v0.2.0-alpha.1: agent inbox
+
+Your AI agents can now file their own conversations into Subbrain. Point Subbrain at a folder that your agents write to (a local folder, or one synced by Google Drive for desktop, Dropbox, iCloud Drive or Syncthing). Each agent saves one conversation per `subbrain-agent/1` JSONL file, and Subbrain picks up new and continued conversations at start-up and every 60 seconds, without duplicates. It only reads the files (never moves, edits or deletes them), skips and retries files it cannot read yet, and does not send them to an LLM, so importing costs nothing. Imported conversations show up with the source **Agent**. Details, file format and a copy-paste upload rule for your agents (English and Korean): [docs/agent-inbox.md](docs/agent-inbox.md). Full list of changes: [CHANGELOG.md](CHANGELOG.md).
 
 ![Graph home: projects as clusters, the selected project's next step and "Continue in ChatGPT"](docs/screenshots/01-home-graph.png)
 
@@ -21,6 +25,7 @@ Most tools either archive chats (search them later) or give an agent a memory st
 | **Archive-only cleanup** of finished chats in the source services (never deletes) | ✅ | — | — | — |
 | **Layered TOC over MCP** (index → project → task → excerpt) to keep agent context small | ✅ | flat MCP search | — | — |
 | **Shared, editable Markdown memory with git history & revert** | ✅ | — | ✅ | — |
+| **Agent inbox**: agents drop their own conversations into a watched folder, imported automatically | ✅ | — | — | — |
 | Local-first, SQLite single source of truth, Obsidian vault export | ✅ | ✅ | ✅ | — |
 
 ### What's unique
@@ -31,6 +36,7 @@ Most tools either archive chats (search them later) or give an agent a memory st
 - **Archive-only cleanup.** Finished chats are exported once more and queued for archiving in the source service. Subbrain never deletes and never drives your browser; for ChatGPT you click Archive yourself, for services without archive it is only marked as tidied inside Subbrain.
 - **Layered TOC for agents (MCP).** `toc_index` → `toc_project` → `toc_task` → `toc_conversation_excerpt`. An agent reads the 2 KB index first and only drills into what matters, instead of loading your whole history. Sensitive projects (🔒) are excluded and person names are masked.
 - **Shared editable memory.** `tools/memory/` mirrors the TOC into a plain Markdown folder under local git. Any bot can read it, append to its own "my notes" block, and every change can be reverted (`memory-revert.sh`). Notes and next-step edits sync back to Subbrain.
+- **Agent inbox.** Besides the chats you export yourself, every agent you use can save its own conversations to a shared folder, and Subbrain imports them on its own. See [Agent inbox](#agent-inbox-all-your-agents-conversations).
 
 
 ## Install for everyone (Download)
