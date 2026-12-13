@@ -1,5 +1,6 @@
 /** Hono 앱 — 계약서(API_CONTRACT.md)의 MVP 엔드포인트 51개(1.1.0: 새 프로젝트 제안 3개, 1.5.0: 로컬 세션 수집기 4개, 1.7.0: 온톨로지 19개, 1.8.0: MCP 쓰기 4개) + LATER 경로 501 */
 import { L } from './util/lang.ts';
+import { agentInboxFor, agentInboxStatus, putAgentInboxConfig, scanAgentInbox } from './collector/agent-inbox.ts';
 import { collectorStatus, estimateCollectorBackfill, putCollectorConfig, startCollectorJob, watcherFor } from './collector/collector.ts';
 import { authenticate, clientById, completePairing, extensionPublic, listClients, RateLimiter, requiresToken, revokeClient, rotateToken, scopeAllows, startPairing, type AuthClient } from './ingest/auth.ts';
 import { adapterHealth, catchupDiff, ingestReplay, ingestSnapshot, syncState } from './ingest/ingest.ts';
@@ -468,6 +469,16 @@ export function createApp(core: Core, opts: AppOptions = {}): Hono<Env> {
   });
   api.post('/collector/backfill', async (c) => { const b = await body(c, S.CollectorRunBodySchema); if (b.dryRun) return c.json(estimateCollectorBackfill(core, b)); return job202(c, startCollectorJob(core, 'backfill', b)); });
   api.post('/collector/scan', async (c) => { const b = await body(c, S.CollectorRunBodySchema); return job202(c, startCollectorJob(core, 'scan', b)); });
+
+  // ───────── 0.2.0 agent inbox (folders your agents drop subbrain-agent/1 files into)
+  api.get('/agent-inbox', (c) => c.json(agentInboxStatus(core, agentInboxFor(core).watching)));
+  api.post('/agent-inbox/scan', (c) => { const r = scanAgentInbox(core); return c.json({ ...r, changed: r.changed.length }); });
+  api.put('/agent-inbox/config', async (c) => {
+    const b = await body(c, S.PutAgentInboxConfigBodySchema);
+    putAgentInboxConfig(core, b);
+    agentInboxFor(core).sync();
+    return c.json(agentInboxStatus(core, agentInboxFor(core).watching));
+  });
 
   // ───────── 14-a. 채팅창 정리 미리보기 (웹 담당 모듈 src/cleanup — SUBBRAIN_CLEANUP=preview 일 때만, 아래 501보다 먼저 등록)
   if (cleanupEnabled()) registerCleanupRoutes(api, core, body);

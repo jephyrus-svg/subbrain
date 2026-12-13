@@ -135,6 +135,22 @@ bash tools/memory/memory-log.sh                              # history
 bash tools/memory/memory-revert.sh <commit>                  # undo a change (as a new commit)
 ```
 
+### Agent inbox (all your agents' conversations)
+
+Let every agent you use (chat bots, Claude Code routines, cloud agents, scripts) save its own conversations once a day as
+`subbrain-agent/1` JSONL files into an **agent inbox folder** — one sub-folder per agent. Subbrain watches the inbox
+(default `~/.subbrain/inbox/agents`, add more with `agent-inbox add-root`) and imports new and continued conversations
+without duplicates, never deleting the files and without LLM cost. The transport is yours: Google Drive for desktop,
+Dropbox, iCloud Drive, Syncthing or a folder a local agent writes to. Format, configuration and a copy-paste upload rule for
+your agents (English and Korean): [docs/agent-inbox.md](docs/agent-inbox.md).
+
+```bash
+npx tsx packages/core/src/cli.ts agent-inbox add-root "~/Dropbox/agents"
+npx tsx packages/core/src/cli.ts agent-inbox scan     # or just keep the app running: it checks every 60 s
+```
+
+The demo includes three fictional agents (Scout, Forge, Quill) imported through the same inbox.
+
 ## How it works
 
 ```

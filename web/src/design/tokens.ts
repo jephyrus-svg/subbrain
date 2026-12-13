@@ -7,7 +7,7 @@ export const G = {
 } as const;
 /** 출처 색: Claude=Clay, ChatGPT=Sage, Gemini=Slate, Claude Code=Ochre, Codex=Mauve, Grok·Grok Bot=Stone */
 export const SOURCE_COLOR: Record<string, string> = {
-  claude: G.clay, chatgpt: G.sage, gemini: G.slate, 'claude-code': G.ochre, codex: G.mauve, grok: G.stone, grokbot: G.stone,
+  claude: G.clay, chatgpt: G.sage, gemini: G.slate, 'claude-code': G.ochre, codex: G.mauve, grok: G.stone, grokbot: G.stone, agent: G.mauve,
 };
 /** 프로젝트 등 범주 색 — 액센트 6색만 */
 export const ACCENTS = [G.clay, G.sage, G.slate, G.ochre, G.mauve, G.stone] as const;

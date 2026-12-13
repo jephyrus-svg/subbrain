@@ -1,6 +1,6 @@
 {
   "name": "@subbrain/extension",
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0-alpha.1",
   "private": true,
   "type": "module",
   "description": "\uc11c\ube0c\ube0c\ub808\uc778 Chrome \ud655\uc7a5(MV3) \u2014 chatgpt.com \u00b7 claude.ai \ud654\uba74 \uc77d\uae30 \uc218\uc9d1",

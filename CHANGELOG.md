@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/) (pre-1.0: minor versions may break).
 
+## [0.2.0-alpha.1] — 2026-12-13
+
+### Added
+- **Agent inbox**: Subbrain watches one or more folders where your agents drop their own conversations as `subbrain-agent/1` JSONL files (one sub-folder per agent). Scans on start-up and every 60 s, tracks files by size/mtime/SHA-256, upserts by `(source, id)` so a continued conversation re-uploaded with more messages updates in place (newest version wins, no duplicates). Never deletes or edits inbox files; bad or not-yet-readable files are reported and retried; no LLM calls. Transport-agnostic (Google Drive for desktop, Dropbox, iCloud, Syncthing, local folders), wildcard roots, legacy Markdown summaries with front matter accepted as summary-only.
+- New source `agent` (label "Agent"), capture method `agent_inbox`.
+- CLI `agent-inbox status|scan|roots|add-root|on|off`; API `GET /agent-inbox`, `POST /agent-inbox/scan`, `PUT /agent-inbox/config`; env `SUBBRAIN_AGENT_INBOX`.
+- Docs: [docs/agent-inbox.md](docs/agent-inbox.md) with the file format and a copy-paste upload rule for agents (English and Korean).
+- Demo: three fictional agents (Scout, Forge, Quill) imported through the agent inbox, including a conversation uploaded twice.
+
 ## [0.1.0-alpha.1] — 2026-11-29
 
 ### Added

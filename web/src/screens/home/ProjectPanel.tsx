@@ -16,7 +16,7 @@ import { PanelError, PanelSkeleton } from './PanelStates';
 import { accentOf } from '../../design/tokens';
 import { TaskFlags } from '../../components/TaskBadges';
 
-const AI_VAR: Record<SourceAi, string> = { chatgpt: 'var(--gpt)', claude: 'var(--claude)', gemini: 'var(--gemini)', grok: 'var(--grok)', 'claude-code': 'var(--ccode)', codex: 'var(--codex)', grokbot: 'var(--grokbot)' };
+const AI_VAR: Record<SourceAi, string> = { chatgpt: 'var(--gpt)', claude: 'var(--claude)', gemini: 'var(--gemini)', grok: 'var(--grok)', 'claude-code': 'var(--ccode)', codex: 'var(--codex)', grokbot: 'var(--grokbot)', agent: 'var(--grokbot)' };
 
 export function ProjectPanel({ id, selectedTaskId, onSelect, onHoverTask }: { id: string; selectedTaskId: string | null; onSelect: (id: string) => void; onHoverTask: (id: string | null) => void }) {
   const q = useApi(() => api.project(id), [id]);

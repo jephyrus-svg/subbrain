@@ -149,7 +149,7 @@ export function createSubbrainMcpServer(o: SubbrainMcpOptions): McpServer {
   server.registerTool('search_past_work', {
     title: '지난 작업 검색', description: '과제·대화·메시지 전문 검색(한국어 2글자도 됨). 필터: AI·기간·프로젝트·상태·종류. 결과마다 출처 번호(대화·메시지 id) — 원문은 get_conversation(conversation_id, around=message_id).',
     inputSchema: { query: z.string().min(1).max(200),
-      source_ai: z.array(z.enum(['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot'])).optional().describe('이 AI들의 대화만'),
+      source_ai: z.array(z.enum(['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot', 'agent'])).optional().describe('이 AI들의 대화만'),
       from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('YYYY-MM-DD 이후'), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('YYYY-MM-DD까지(포함)'),
       project: z.string().optional().describe('프로젝트 이름 또는 id'), status: z.array(z.enum(['진행 중', '멈춤', '완료', '보관'])).optional(),
       kind: z.enum(['task', 'quick_question']).optional().describe('task=과제, quick_question=간단한 질문'),
@@ -260,7 +260,7 @@ export function createSubbrainMcpServer(o: SubbrainMcpOptions): McpServer {
 
   server.registerTool('recent_context', {
     title: '최근 맥락', description: '최근 N일(기본 7) 동안 움직인 과제와 안 끝난 일의 다음 단계 — 새 대화를 시작할 때 "요즘 뭐 하고 있었지?"용.',
-    inputSchema: { days: z.number().int().min(1).max(90).optional(), project: z.string().optional(), source_ai: z.array(z.enum(['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot'])).optional(), ...PAGE }, annotations: RO,
+    inputSchema: { days: z.number().int().min(1).max(90).optional(), project: z.string().optional(), source_ai: z.array(z.enum(['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot', 'agent'])).optional(), ...PAGE }, annotations: RO,
   }, async (a) => {
     try {
       const m = await makeMasker(call);

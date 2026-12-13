@@ -56,10 +56,11 @@ export const SOURCE_AI_META: MetaResponse['sourceAis'] = [
   { key: 'claude-code', labelKo: 'Claude Code', shape: 'rounded_square', colorHex: '#B8603A' },
   { key: 'codex', labelKo: 'Codex', shape: 'circle', colorHex: '#2E8F62' },
   { key: 'grokbot', labelKo: 'Grok Bot', shape: 'triangle', colorHex: '#9AA3B5' }, // 1.10.0
+  { key: 'agent', labelKo: '에이전트', shape: 'rounded_square', colorHex: '#A58BC9' }, // 0.2.0 agent inbox
 ];
 
 export const SOURCE_AI_LABEL: Record<SourceAi, string> = {
-  chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', grok: 'Grok', 'claude-code': 'Claude Code', codex: 'Codex', grokbot: 'Grok Bot',
+  chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', grok: 'Grok', 'claude-code': 'Claude Code', codex: 'Codex', grokbot: 'Grok Bot', agent: 'Agent',
 };
 
 /** "새 대화" 주소 (이어서 하기에서 다른 AI로 넘길 때) */
@@ -72,6 +73,7 @@ export const NEW_CHAT_URL: Record<SourceAi, string> = {
   'claude-code': '',
   codex: '',
   grokbot: '',
+  agent: '',
 };
 
 /** 원래 대화 주소 (source_id → URL). 서비스 주소 형식은 공개 웹 주소 기준 */
@@ -83,6 +85,7 @@ export const CONVERSATION_URL: Record<SourceAi, (sourceId: string) => string> = 
   'claude-code': () => '', // 1.5.0 로컬 세션: 웹 주소 없음(코어가 null로)
   codex: () => '',
   grokbot: () => '', // 1.10.0 웹 주소 없음
+  agent: () => '', // 0.2.0 agent inbox: no web URL
 };
 
 export const OBJECT_TYPE_META: MetaResponse['objectTypes'] = [

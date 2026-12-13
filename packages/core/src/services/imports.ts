@@ -176,7 +176,7 @@ function newConvId(core: Core, ai: SourceAi, sourceId: string): string {
 }
 
 /** 대화 하나 넣기/갱신 (dedupe). 반환: new | updated | unchanged */
-export function upsertConversation(core: Core, c: NormalizedConversation, meta: { importId: string | null; rawPath: string | null; captureMethod?: 'export' | 'local_session' | 'mcp' | 'extension_live' | 'extension_catchup' }): { state: 'new' | 'updated' | 'unchanged'; conversationId: string; taskId: string | null; taskCreated: boolean } {
+export function upsertConversation(core: Core, c: NormalizedConversation, meta: { importId: string | null; rawPath: string | null; captureMethod?: 'export' | 'local_session' | 'mcp' | 'extension_live' | 'extension_catchup' | 'agent_inbox' }): { state: 'new' | 'updated' | 'unchanged'; conversationId: string; taskId: string | null; taskCreated: boolean } {
   const db = core.db;
   const { hash, messageHashes } = conversationHash(c);
   const now = nowIso();

@@ -12,7 +12,9 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'YYYY-MM-DD 날짜여야
 const hex = z.string().regex(/^#[0-9A-Fa-f]{6}$/, '#RRGGBB 색이어야 해요');
 export { isoDateTime as IsoDateTimeSchema, isoDate as IsoDateSchema, hex as HexColorSchema };
 
-export const SourceAiSchema = z.enum(['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot']);
+/** 0.2.0 PUT /agent-inbox/config */
+export const PutAgentInboxConfigBodySchema = z.object({ enabled: z.boolean().optional(), roots: z.array(z.string().min(1)).max(20).optional(), pollIntervalSec: z.number().int().min(10).max(86400).optional(), includeMarkdown: z.boolean().optional(), skipDirs: z.array(z.string()).max(50).optional() }).strict();
+export const SourceAiSchema = z.enum(['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot', 'agent']);
 export const KindSchema = z.enum(['task', 'quick_question']);
 export const ResolutionSchema = z.enum(['resolved', 'unresolved', 'abandoned']);
 export const TaskStatusSchema = z.enum(['진행 중', '멈춤', '완료', '간단한 질문', '보관']);
@@ -22,7 +24,7 @@ export const CompletionReasonSchema = z.enum(['resolved', 'abandoned', 'answered
 export const StaleStageSchema = z.enum(['short_pause', 'stale', 'long_stale', 'dormant']);
 export const StatusVisualSchema = z.enum(['run', 'stall2', 'stall', 'done', 'quick', 'archived']);
 export const ServiceStateSchema = z.enum(['active', 'archived', 'deleted']);
-export const CaptureMethodSchema = z.enum(['extension_live', 'extension_catchup', 'export', 'mcp', 'local_session']);
+export const CaptureMethodSchema = z.enum(['extension_live', 'extension_catchup', 'export', 'mcp', 'local_session', 'agent_inbox']);
 export const MessageRoleSchema = z.enum(['user', 'assistant', 'system', 'tool']);
 export const ProjectStatusSchema = z.enum(['active', 'paused', 'done']);
 export const EventTypeSchema = z.enum(['conversation_started', 'message_added', 'status_changed', 'completed', 'wiki_created', 'archived_in_service', 'deleted_from_service', 'object_created', 'object_merged', 'link_added', 'link_ended', 'suggestion_accepted', 'suggestion_rejected', 'task_logged', 'write_undone']);

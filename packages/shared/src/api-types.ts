@@ -18,8 +18,8 @@ export type HexColor = string;
 /** §6.2 source_ai, §6.3 conversations.source_ai */
 /** 1.5.0: 'claude-code'(Claude Code CLI 세션 로그) · 'codex'(OpenAI Codex CLI 세션 로그) 추가 — 로컬 세션 수집기(§12.10)가 만든 대화 */
 /** 1.10.0: 'grokbot'(Grok Bot 앱 대화 — Claude conversations.json 모양으로 변환해 가져옴) */
-export type SourceAi = 'chatgpt' | 'claude' | 'gemini' | 'grok' | 'claude-code' | 'codex' | 'grokbot';
-export const SOURCE_AIS: readonly SourceAi[] = ['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot'];
+export type SourceAi = 'chatgpt' | 'claude' | 'gemini' | 'grok' | 'claude-code' | 'codex' | 'grokbot' | 'agent';
+export const SOURCE_AIS: readonly SourceAi[] = ['chatgpt', 'claude', 'gemini', 'grok', 'claude-code', 'codex', 'grokbot', 'agent'];
 /** 1.5.0 웹 채팅 서비스(확장 프로그램·내보내기 대상) */
 export type ChatSourceAi = 'chatgpt' | 'claude' | 'gemini' | 'grok';
 export const CHAT_SOURCE_AIS: readonly ChatSourceAi[] = ['chatgpt', 'claude', 'gemini', 'grok'];
@@ -60,7 +60,7 @@ export type StatusVisual = 'run' | 'stall2' | 'stall' | 'done' | 'quick' | 'arch
 export type ServiceState = 'active' | 'archived' | 'deleted';
 
 /** §6.2 capture_method */
-export type CaptureMethod = 'extension_live' | 'extension_catchup' | 'export' | 'mcp' | 'local_session'; // 1.5.0 local_session
+export type CaptureMethod = 'extension_live' | 'extension_catchup' | 'export' | 'mcp' | 'local_session' | 'agent_inbox'; // 1.5.0 local_session
 
 /** §6.3 messages.role */
 export type MessageRole = 'user' | 'assistant' | 'system' | 'tool';

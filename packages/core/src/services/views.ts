@@ -218,5 +218,5 @@ export function weekStarts(n: number, end = today()): string[] {
 
 /** 1.5.0 이어서 하기 대상은 웹 채팅 4개뿐 — 로컬 세션(claude-code·codex)은 같은 회사 웹 서비스로 */
 export function chatAi(a: SourceAi | undefined | null): ChatSourceAi {
-  return a === 'claude-code' ? 'claude' : a === 'codex' ? 'chatgpt' : a === 'grokbot' ? 'grok' : a ?? 'chatgpt';
+  return a === 'claude-code' ? 'claude' : a === 'codex' ? 'chatgpt' : a === 'grokbot' || a === 'agent' ? 'grok' : a ?? 'chatgpt';
 }

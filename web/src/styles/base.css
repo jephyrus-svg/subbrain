@@ -46,6 +46,7 @@ svg.i{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.35;str
 .mk.cc{box-sizing:border-box;border:1.8px solid var(--ccode);border-radius:2px;background:none}
 .mk.cx{box-sizing:border-box;border:1.8px solid var(--codex);border-radius:50%;background:none}
 .mk.gb{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid var(--grokbot);background:none;opacity:.85;filter:saturate(.6)}
+.mk.ag{background:none;border:1.5px dashed var(--mauve);border-radius:3px;opacity:.9} /* 0.2.0 agent inbox */
 .mk.x{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid var(--grok);background:none}
 /* 상태 표식 */
 .st{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none;vertical-align:0}

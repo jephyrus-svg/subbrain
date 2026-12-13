@@ -121,8 +121,8 @@ const notImpl = (phase: string, what = '아직 만들지 않은 기능이에요'
 const list = (v: Query[string]): string[] => (Array.isArray(v) ? v.map(String) : typeof v === 'string' && v ? v.split(',') : []);
 const bool = (v: Query[string], d: boolean) => (v === undefined || v === null ? d : v === true || v === 'true');
 const STATUSES: TaskStatus[] = ['진행 중', '멈춤', '완료', '간단한 질문', '보관'];
-const NEW_CHAT: Record<SourceAi, string> = { chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/new', gemini: 'https://gemini.google.com/app', grok: 'https://grok.com/', 'claude-code': 'https://claude.ai/code', codex: 'https://chatgpt.com/codex', grokbot: '' };
-const AI_NAME: Record<SourceAi, string> = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', grok: 'Grok', 'claude-code': 'Claude Code', codex: 'Codex', grokbot: 'Grok Bot' };
+const NEW_CHAT: Record<SourceAi, string> = { chatgpt: 'https://chatgpt.com/', claude: 'https://claude.ai/new', gemini: 'https://gemini.google.com/app', grok: 'https://grok.com/', 'claude-code': 'https://claude.ai/code', codex: 'https://chatgpt.com/codex', grokbot: '', agent: '' };
+const AI_NAME: Record<SourceAi, string> = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', grok: 'Grok', 'claude-code': 'Claude Code', codex: 'Codex', grokbot: 'Grok Bot', agent: 'Agent' };
 
 // ── 상태 바꾸기 → 멈춘 날·단계·표시 다시 계산 (§7.4, meta.thresholds) ──
 const days = (from: string | null) => (from ? Math.max(0, Math.floor((Date.parse(NOW) - Date.parse(from)) / 86400000)) : 0);

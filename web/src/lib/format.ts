@@ -64,7 +64,7 @@ export function relative(iso: ISODateTime | null, now: Date): string {
   return monthDay(iso);
 }
 
-export const AI_LABEL: Record<SourceAi, string> = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', grok: 'Grok', 'claude-code': 'Claude Code', codex: 'Codex', grokbot: 'Grok Bot' };
+export const AI_LABEL: Record<SourceAi, string> = { chatgpt: 'ChatGPT', claude: 'Claude', gemini: 'Gemini', grok: 'Grok', 'claude-code': 'Claude Code', codex: 'Codex', grokbot: 'Grok Bot', agent: 'Agent' };
 export const aiLabel = (a: string | null | undefined) => (a && a in AI_LABEL ? AI_LABEL[a as SourceAi] : a ?? tt("알 수 없음"));
 /** 알 수 없는 enum 값은 기본 표시로 (계약서 §1) */
 export function visualOf(v: string | null | undefined): StatusVisual {

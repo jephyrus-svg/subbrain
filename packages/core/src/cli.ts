@@ -10,10 +10,12 @@ import { createApp } from './server.ts';
 import { Scheduler } from './scheduler.ts';
 import { createImport, getImport, startImport } from './services/imports.ts';
 import { seed } from './seed.ts';
+import { seedAgentInbox } from './seed-agents.ts';
 import { L, serverLang } from './util/lang.ts';
 import { dumpMocks } from './dump-mocks.ts';
 import { backfillRulesIfMissing, enqueueOntologyExtract, estimateOntologyCost, ontologyStatus } from './ontology/job.ts';
 import { collectorConfig, collectorStatus, putCollectorConfig, startCollectorJob, watcherFor } from './collector/collector.ts';
+import { agentInboxFor, agentInboxConfig, agentInboxStatus, putAgentInboxConfig, scanAgentInbox } from './collector/agent-inbox.ts';
 
 const APP_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const args = process.argv.slice(2);
@@ -42,6 +44,8 @@ async function main(): Promise<void> {
     if (!flag('no-scheduler')) scheduler.start();
     // 1.5.0 로컬 세션 수집기: 설정에서 켜 둔 경우만 감시(PUT /collector/config 또는 `collector watch on`)
     watcherFor(core).sync();
+    // 0.2.0 agent inbox: watch the configured folders for subbrain-agent/1 files (no LLM, no network)
+    agentInboxFor(core).sync();
     // 1.7.1 v7 이전 데이터: 과제 객체가 없으면 규칙 온톨로지 보충(LLM 없음, 멱등)
     try { const b = backfillRulesIfMissing(core); if (b.ran) console.log(L(`[subbrain] 온톨로지 규칙 보충: 과제 ${b.tasks}개 · 관계 ${b.linksCreated}개`, `[subbrain] Relations backfilled by rules: ${b.tasks} tasks · ${b.linksCreated} links`)); } catch (e) { console.error(L('[subbrain] 온톨로지 보충 실패', '[subbrain] Relation backfill failed'), e); }
     if (watcherFor(core).watching) console.log(L('[subbrain] 로컬 세션 감시 중 (Claude Code · Codex)', '[subbrain] Watching local sessions (Claude Code · Codex)'));
@@ -49,7 +53,7 @@ async function main(): Promise<void> {
     // 1.2.0 이전 버전이 만든 비슷한 새 프로젝트 제안을 한 번 합친다(이후엔 분류 실행이 끝날 때마다)
     try { const r = consolidateProjectSuggestions(core); if (r.merged) console.log(L(`[subbrain] 비슷한 새 프로젝트 제안 ${r.merged}개를 합쳤어요${r.attachedToAccepted ? ` (수락된 프로젝트에 과제 ${r.attachedToAccepted}개 연결)` : ''}`, `[subbrain] Merged ${r.merged} similar new-project suggestions${r.attachedToAccepted ? ` (${r.attachedToAccepted} tasks attached to accepted projects)` : ''}`)); }
     catch (e) { console.warn(L(`[subbrain] 프로젝트 제안 합치기 실패: ${e instanceof Error ? e.message : String(e)}`, `[subbrain] Merging project suggestions failed: ${e instanceof Error ? e.message : String(e)}`)); }
-    const stop = () => { watcherFor(core).stop(); scheduler.stop(); server.close(); core.close(); process.exit(0); };
+    const stop = () => { watcherFor(core).stop(); agentInboxFor(core).stop(); scheduler.stop(); server.close(); core.close(); process.exit(0); };
     process.on('SIGINT', stop);
     process.on('SIGTERM', stop);
     return;
@@ -66,6 +70,19 @@ async function main(): Promise<void> {
     core.settings.setApiKey(provider, key);
     core.settings.patch({ llm: { provider, model: null } } as Parameters<typeof core.settings.patch>[0]);
     console.log(`[subbrain] saved ${provider} key to ${join(core.home, 'secrets.json')} (0600) and selected ${provider} as the classifier`);
+    core.close();
+    return;
+  }
+  if (cmd === 'agent-inbox') {
+    // subbrain agent-inbox status | scan [--root DIR] | roots <dir> [<dir> …] | add-root <dir> | on | off
+    const sub = args[1] ?? 'status';
+    const core = new Core(coreOptions());
+    const dirs = args.slice(2).filter((a) => !a.startsWith('--') && a !== opt('home') && a !== opt('vault') && a !== opt('port'));
+    if (sub === 'roots' && dirs.length) putAgentInboxConfig(core, { roots: dirs });
+    if (sub === 'add-root' && dirs.length) putAgentInboxConfig(core, { roots: [...new Set([...agentInboxConfig(core).roots, ...dirs])] });
+    if (sub === 'on' || sub === 'off') putAgentInboxConfig(core, { enabled: sub === 'on' });
+    if (sub === 'scan') console.log(JSON.stringify(scanAgentInbox(core, opt('root') ? { roots: [opt('root')!] } : {}), (k, v) => (k === 'changed' ? v.length : v)));
+    console.log(JSON.stringify(agentInboxStatus(core, false), null, 2));
     core.close();
     return;
   }
@@ -155,6 +172,8 @@ async function main(): Promise<void> {
     const lang = (opt('lang') ?? serverLang()).startsWith('ko') ? 'ko' : 'en';
     process.env.SUBBRAIN_LANG = lang; // generated text (morning summaries, vault notes) follows the dataset language
     const r = await seed(core, { vault: !flag('no-vault'), lang });
+    const ag = seedAgentInbox(core, lang); // 0.2.0 fictional agent conversations through the real agent-inbox scanner
+    console.log(L('[subbrain] 예시 에이전트 대화 ' + (ag.conversationsNew + ag.conversationsUpdated) + '개 (inbox/agents)', '[subbrain] Sample agent conversations: ' + (ag.conversationsNew + ag.conversationsUpdated) + ' (inbox/agents)'));
     console.log(L(`[subbrain] 예시 데이터를 넣었어요: 프로젝트 ${r.projects}, 과제 ${r.tasks}, 대화 ${r.conversations}, 메시지 ${r.messages} (DB: ${core.db.path})`,
       `[subbrain] Sample data loaded (${lang}): ${r.projects} projects, ${r.tasks} tasks, ${r.conversations} chats, ${r.messages} messages (DB: ${core.db.path})`));
     core.close();

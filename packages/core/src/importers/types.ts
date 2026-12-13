@@ -5,7 +5,7 @@ export interface NormalizedMessage { role: MessageRole; content: string; created
 export type ImportSourceAi = 'chatgpt' | 'claude' | 'gemini' | 'grokbot';
 export interface NormalizedConversation {
   /** 1.5.0 로컬 세션 수집기는 claude-code·codex */
-  sourceAi: ImportSourceAi | 'claude-code' | 'codex';
+  sourceAi: ImportSourceAi | 'claude-code' | 'codex' | 'agent';
   sourceId: string;
   /** 1.2.0 원본 대화 주소. 없으면(undefined) CONVERSATION_URL로 만들고, null이면 주소 없음(예: 시간으로 묶은 Gemini 대화) */
   url?: string | null;
